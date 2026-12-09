@@ -1,0 +1,12 @@
+{
+  "name": "gordinho-du7",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bot e loja digital GORDINHO DU7 para Telegram",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node -e \"console.log('Deploy this project on Vercel')\""
+  }
+}
