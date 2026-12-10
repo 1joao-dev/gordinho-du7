@@ -241,7 +241,14 @@ async function sendCategory(chatId, categoryKey) {
     `<b>${category.title}</b>\n\n${category.description}\n\n🛒 <i>Estamos organizando os produtos desta categoria. Em breve teremos novidades!</i>`,
     {
       inline_keyboard: [
-        [{ text: "↩️ Ver categorias", callbaasync function sendProduct(chatId, productId) {
+        [{ text: "↩️ Ver categorias", callback_data: "catalog" }],
+        [{ text: "🏠 Menu principal", callback_data: "menu" }]
+      ]
+    }
+  );
+}
+
+async function sendProduct(chatId, productId) {
   const product = findProduct(productId);
   if (!product) return sendCategories(chatId);
 
@@ -258,23 +265,17 @@ async function sendCategory(chatId, categoryKey) {
     return sendPhoto(
       chatId,
       SPOTIFY_BANNER_URL,
-      "🎧 <b>Spotify Premium — 1 mês</b>\\n\\n💰 <b>R$ 15,00</b>\\n💳 Pagamento via Pix.\\n⚡ Entrega rápida pelo Telegram.\\n\\nToque em <b>Consultar no suporte</b> para confirmar a disponibilidade.",
+      "🎧 <b>Spotify Premium — 1 mês</b>\n\n💰 <b>R$ 15,00</b>\n💳 Pagamento via Pix.\n⚡ Entrega rápida pelo Telegram.\n\nToque em <b>Consultar no suporte</b> para confirmar a disponibilidade.",
       productKeyboard
     );
   }
 
   return sendMessage(
     chatId,
-    `<b>${product.name}</b>\\n\\n${product.description}\\n\\n💰 <b>Preço:</b> Sob consulta\\n\\nConsulte disponibilidade e condições pelo suporte.`,
+    `<b>${product.name}</b>\n\n${product.description}\n\n💰 <b>Preço:</b> Sob consulta\n\nConsulte disponibilidade e condições pelo suporte.`,
     productKeyboard
   );
-}oduct.categoryKey}` }],
-        [{ text: "🏠 Menu principal", callback_data: "menu" }]
-      ]
-    }
-  );
 }
-
 async function sendWelcome(chatId) {
   return sendPhoto(
     chatId,
