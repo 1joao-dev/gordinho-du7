@@ -1,5 +1,6 @@
 const TELEGRAM_API = "https://api.telegram.org";
 const WELCOME_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/6339ffc4-f86e-44e3-a3fc-dbae16d18b90.jpeg";
+const SPOTIFY_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/fe9bc58a-f9c0-4b0c-8166-ec25aad25544.png";
 const MEMBERSHIP_GATE_IMAGE_URL = "https://gordinho-du7.vercel.app/acesso_restrito_gordinho_du7.jpg";
 
 const CATEGORIES = {
@@ -240,25 +241,34 @@ async function sendCategory(chatId, categoryKey) {
     `<b>${category.title}</b>\n\n${category.description}\n\n🛒 <i>Estamos organizando os produtos desta categoria. Em breve teremos novidades!</i>`,
     {
       inline_keyboard: [
-        [{ text: "↩️ Ver categorias", callback_data: "catalog" }],
-        [{ text: "🏠 Menu principal", callback_data: "menu" }]
-      ]
-    }
-  );
-}
-
-async function sendProduct(chatId, productId) {
+        [{ text: "↩️ Ver categorias", callbaasync function sendProduct(chatId, productId) {
   const product = findProduct(productId);
   if (!product) return sendCategories(chatId);
 
   const category = CATEGORIES[product.categoryKey];
+  const productKeyboard = {
+    inline_keyboard: [
+      [{ text: "💬 Consultar no suporte", callback_data: "support", style: "danger" }],
+      [{ text: `↩️ Voltar para ${category.title}`, callback_data: `category:${product.categoryKey}` }],
+      [{ text: "🏠 Menu principal", callback_data: "menu" }]
+    ]
+  };
+
+  if (product.id === "spotify") {
+    return sendPhoto(
+      chatId,
+      SPOTIFY_BANNER_URL,
+      "🎧 <b>Spotify Premium — 1 mês</b>\\n\\n💰 <b>R$ 15,00</b>\\n💳 Pagamento via Pix.\\n⚡ Entrega rápida pelo Telegram.\\n\\nToque em <b>Consultar no suporte</b> para confirmar a disponibilidade.",
+      productKeyboard
+    );
+  }
+
   return sendMessage(
     chatId,
-    `<b>${product.name}</b>\n\n${product.description}\n\n💰 <b>Preço:</b> Sob consulta\n\nConsulte disponibilidade e condições pelo suporte.`,
-    {
-      inline_keyboard: [
-        [{ text: "💬 Consultar no suporte", callback_data: "support", style: "danger" }],
-        [{ text: `↩️ Voltar para ${category.title}`, callback_data: `category:${product.categoryKey}` }],
+    `<b>${product.name}</b>\\n\\n${product.description}\\n\\n💰 <b>Preço:</b> Sob consulta\\n\\nConsulte disponibilidade e condições pelo suporte.`,
+    productKeyboard
+  );
+}oduct.categoryKey}` }],
         [{ text: "🏠 Menu principal", callback_data: "menu" }]
       ]
     }
