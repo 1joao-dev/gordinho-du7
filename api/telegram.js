@@ -127,11 +127,7 @@ async function configureTelegramMenu() {
   });
 
   await telegramRequest("setChatMenuButton", {
-    menu_button: {
-      type: "web_app",
-      text: "🛍 Loja DU7",
-      web_app: { url: "https://gordinho-du7.vercel.app/" }
-    }
+    menu_button: { type: "commands" }
   });
 }
 
@@ -165,6 +161,18 @@ async function answerCallbackQuery(callbackQueryId, text) {
     callback_query_id: callbackQueryId,
     text
   });
+}
+
+function navigationReplyKeyboard() {
+  return {
+    keyboard: [[
+      { text: "🛍 Mini App da Loja", web_app: { url: "https://gordinho-du7.vercel.app/" } },
+      { text: "📋 Menu" }
+    ]],
+    resize_keyboard: true,
+    is_persistent: true,
+    input_field_placeholder: "Escolha uma opção"
+  };
 }
 
 function mainMenuKeyboard() {
@@ -293,7 +301,15 @@ async function sendProduct(chatId, productId) {
     productKeyboard
   );
 }
-async function sendWelcome(chatId) {
+async function sendWelcome(chatId, includeNavigation = false) {
+  if (includeNavigation) {
+    await sendMessage(
+      chatId,
+      "⚡ Atalhos rápidos: abra a loja ou toque em Menu para ver todas as opções.",
+      navigationReplyKeyboard()
+    );
+  }
+
   return sendPhoto(
     chatId,
     WELCOME_BANNER_URL,
@@ -371,9 +387,9 @@ async function handleMessage(message) {
     if (payload.startsWith("produto_")) {
       return sendProduct(chatId, payload.slice("produto_".length));
     }
-    return sendWelcome(chatId);
+    return sendWelcome(chatId, true);
   }
-  if (text === "/menu") return sendWelcome(chatId);
+  if (text === "/menu" || text === "📋 Menu" || text === "Menu") return sendWelcome(chatId, false);
   if (text === "/catalog" || text === "/produtos") return sendCategories(chatId);
   if (text === "/promocoes") return sendPromotions(chatId);
   if (text === "/suporte") return sendSupport(chatId);
@@ -406,7 +422,7 @@ async function handleCallback(callbackQuery) {
     try {
       const isMember = await checkChannelMembership(userId);
       if (isMember) {
-        return sendWelcome(chatId);
+        return sendWelcome(chatId, true);
       }
       return sendMembershipGate(chatId);
     } catch (error) {
