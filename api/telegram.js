@@ -1,6 +1,7 @@
 const TELEGRAM_API = "https://api.telegram.org";
 const WELCOME_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/6339ffc4-f86e-44e3-a3fc-dbae16d18b90.jpeg";
 const SPOTIFY_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/4f92fdcd-7814-4062-9900-ca9fc7b0ae2f.png";
+const IPTV_FLOW_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/845a198f-0025-46c8-b21f-a165ce16109e.jpeg";
 const MEMBERSHIP_GATE_IMAGE_URL = "https://gordinho-du7.vercel.app/acesso_restrito_gordinho_du7.jpg";
 
 const CATEGORIES = {
@@ -9,8 +10,8 @@ const CATEGORIES = {
     description: "Assinaturas e acessos oficiais, sempre com autorização dos serviços."
   },
   iptv: {
-    title: "📡 IPTV",
-    description: "Serviços de TV pela internet com conteúdo devidamente licenciado."
+    title: "📺 IPTV FLOW",
+    description: "Conheça o IPTV FLOW e consulte planos e disponibilidade."
   },
   arts: {
     title: "🎨 Artes digitais",
@@ -34,6 +35,9 @@ const PRODUCTS = {
     { id: "disney_plus", name: "Disney+", description: "Assinatura oficial de filmes e séries." },
     { id: "globoplay", name: "Globoplay", description: "Assinatura oficial de conteúdos Globoplay." },
     { id: "youtube_premium", name: "YouTube Premium", description: "Assinatura oficial com recursos Premium do YouTube." }
+  ],
+  iptv: [
+    { id: "iptv_flow", name: "IPTV FLOW", description: "Planos e disponibilidade sob consulta." }
   ],
   arts: [
     { id: "artes_bolha", name: "Artes bolha", description: "Artes digitais personalizadas com efeito bolha." }
@@ -183,7 +187,7 @@ function categoriesKeyboard() {
   return {
     inline_keyboard: [
       [{ text: "📺 Streaming", callback_data: "category:streaming", style: "danger" }],
-      [{ text: "📡 IPTV", callback_data: "category:iptv", style: "danger" }],
+      [{ text: "📺 IPTV FLOW", callback_data: "category:iptv", style: "danger" }],
       [{ text: "🎨 Artes digitais", callback_data: "category:arts", style: "danger" }],
       [{ text: "🤖 Bots e programação", callback_data: "category:bots", style: "danger" }],
       [{ text: "📦 Outros produtos", callback_data: "category:other", style: "danger" }],
@@ -195,7 +199,7 @@ function categoriesKeyboard() {
 async function sendCategories(chatId) {
   return sendMessage(
     chatId,
-    "🛍 <b>CATÁLOGO GORDINHO DU7</b>\n\nEscolha uma categoria para explorar:\n\n📺 Streaming\n📡 IPTV\n🎨 Artes digitais\n🤖 Bots e programação\n📦 Outros produtos\n\nNovos produtos serão adicionados por aqui!",
+    "🛍 <b>CATÁLOGO GORDINHO DU7</b>\n\nEscolha uma categoria para explorar:\n\n📺 Streaming\n📺 IPTV FLOW\n🎨 Artes digitais\n🤖 Bots e programação\n📦 Outros produtos\n\nNovos produtos serão adicionados por aqui!",
     categoriesKeyboard()
   );
 }
@@ -266,6 +270,15 @@ async function sendProduct(chatId, productId) {
       chatId,
       SPOTIFY_BANNER_URL,
       "🎧 <b>Spotify Premium — 1 mês</b>\n\n💰 <b>R$ 15,00</b>\n💳 Pagamento via Pix.\n⚡ Entrega rápida pelo Telegram.\n\nToque em <b>Consultar no suporte</b> para confirmar a disponibilidade.",
+      productKeyboard
+    );
+  }
+
+  if (product.id === "iptv_flow") {
+    return sendPhoto(
+      chatId,
+      IPTV_FLOW_BANNER_URL,
+      "📺 <b>IPTV FLOW</b>\\n\\n✨ Conheça o IPTV FLOW da GORDINHO DU7.\\n💬 Consulte no suporte os planos, valores, compatibilidade e disponibilidade.",
       productKeyboard
     );
   }
