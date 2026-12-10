@@ -1,7 +1,7 @@
 const TELEGRAM_API = "https://api.telegram.org";
 const WELCOME_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/6339ffc4-f86e-44e3-a3fc-dbae16d18b90.jpeg";
 const SPOTIFY_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/4f92fdcd-7814-4062-9900-ca9fc7b0ae2f.png";
-const IPTV_FLOW_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/845a198f-0025-46c8-b21f-a165ce16109e.jpeg";
+const IPTV_FLOW_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/4d4c4d03-7889-4c99-86f4-883e4a62288e.png";
 const IPTV_FLOW_PLANS = [
   { id: "daily", name: "Diário", price: "R$ 10,00" },
   { id: "weekly", name: "Semanal", price: "R$ 20,00" },
