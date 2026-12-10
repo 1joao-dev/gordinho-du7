@@ -42,6 +42,58 @@ async function telegramRequest(method, payload) {
   return data.result;
 }
 
+function getChannelUsername() {
+  return (process.env.TELEGRAM_CHANNEL_USERNAME || "GordinhoDU7").replace(/^@/, "").trim();
+}
+
+async function checkChannelMembership(userId) {
+  const channel = getChannelUsername();
+  if (!channel) throw new Error("TELEGRAM_CHANNEL_USERNAME is not configured");
+
+  const member = await telegramRequest("getChatMember", {
+    chat_id: `@${channel}`,
+    user_id: userId
+  });
+
+  return member.status === "creator" ||
+    member.status === "administrator" ||
+    member.status === "member" ||
+    (member.status === "restricted" && member.is_member === true);
+}
+
+function membershipKeyboard() {
+  const channel = getChannelUsername();
+  return {
+    inline_keyboard: [
+      [{ text: "📢 Entrar no canal oficial", url: `https://t.me/${channel}` }],
+      [{ text: "✅ Já entrei — verificar acesso", callback_data: "check_membership" }]
+    ]
+  };
+}
+
+async function sendMembershipGate(chatId, verificationError = false) {
+  const message = verificationError
+    ? "⚠️ <b>Não consegui verificar sua inscrição agora.</b>\n\nTente novamente em alguns instantes. Se o problema continuar, avise o suporte."
+    : "🔒 <b>ACESSO RESTRITO</b>\n\nPara usar o bot GORDINHO DU7, primeiro entre no nosso canal oficial.\n\nDepois toque em <b>Já entrei — verificar acesso</b> para liberar a loja.";
+
+  return sendMessage(chatId, message, membershipKeyboard());
+}
+
+async function isUserAllowed(userId, chatId) {
+  try {
+    const isMember = await checkChannelMembership(userId);
+    if (!isMember) {
+      await sendMembershipGate(chatId);
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("Channel membership verification failed:", error.message);
+    await sendMembershipGate(chatId, true);
+    return false;
+  }
+}
+
 async function configureTelegramMenu() {
   await telegramRequest("setMyCommands", {
     commands: [
@@ -170,7 +222,7 @@ async function sendSupport(chatId) {
 }
 
 async function sendChannel(chatId) {
-  const username = (process.env.TELEGRAM_CHANNEL_USERNAME || "").replace(/^@/, "").trim();
+  const username = getChannelUsername();
   if (username) {
     return sendMessage(chatId, "📢 <b>Canal oficial GORDINHO DU7</b>\nEntre no canal para acompanhar novidades e ofertas.", {
       inline_keyboard: [
@@ -188,18 +240,21 @@ async function sendChannel(chatId) {
 
 async function handleMessage(message) {
   const chatId = message.chat && message.chat.id;
+  const userId = message.from && message.from.id;
   const text = (message.text || "").trim();
-  if (!chatId || !text) return;
+  if (!chatId || !userId || !text) return;
 
-  if (text === "/start" || text === "/menu") {
+  if (text === "/start") {
     try {
       await configureTelegramMenu();
     } catch (error) {
       console.error("Could not configure Telegram command menu:", error.message);
     }
-    return sendWelcome(chatId);
   }
 
+  if (!(await isUserAllowed(userId, chatId))) return;
+
+  if (text === "/start" || text === "/menu") return sendWelcome(chatId);
   if (text === "/catalog" || text === "/produtos") return sendCategories(chatId);
   if (text === "/promocoes") return sendPromotions(chatId);
   if (text === "/suporte") return sendSupport(chatId);
@@ -222,10 +277,29 @@ async function handleMessage(message) {
 
 async function handleCallback(callbackQuery) {
   const chatId = callbackQuery.message && callbackQuery.message.chat.id;
+  const userId = callbackQuery.from && callbackQuery.from.id;
   const data = callbackQuery.data || "";
 
-  await answerCallbackQuery(callbackQuery.id, "Só um instante...");
-  if (!chatId) return;
+  await answerCallbackQuery(callbackQuery.id, "Verificando acesso...");
+  if (!chatId || !userId) return;
+
+  if (data === "check_membership") {
+    try {
+      const isMember = await checkChannelMembership(userId);
+      if (isMember) {
+        await answerCallbackQuery(callbackQuery.id, "Acesso liberado! Bem-vindo(a).");
+        return sendWelcome(chatId);
+      }
+      await answerCallbackQuery(callbackQuery.id, "Você ainda não entrou no canal.");
+      return sendMembershipGate(chatId);
+    } catch (error) {
+      console.error("Channel membership verification failed:", error.message);
+      await answerCallbackQuery(callbackQuery.id, "Não foi possível verificar agora.");
+      return sendMembershipGate(chatId, true);
+    }
+  }
+
+  if (!(await isUserAllowed(userId, chatId))) return;
 
   if (data === "menu") return sendWelcome(chatId);
   if (data === "catalog") return sendCategories(chatId);
