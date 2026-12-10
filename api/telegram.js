@@ -130,15 +130,28 @@ async function configureTelegramMenu() {
   });
 }
 
+function applyBrandButtonStyles(replyMarkup) {
+  if (!replyMarkup || !Array.isArray(replyMarkup.inline_keyboard)) {
+    return replyMarkup;
+  }
+
+  return {
+    ...replyMarkup,
+    inline_keyboard: replyMarkup.inline_keyboard.map(row =>
+      row.map(button => ({ ...button, style: "danger" }))
+    )
+  };
+}
+
 async function sendMessage(chatId, text, replyMarkup) {
   const payload = { chat_id: chatId, text, parse_mode: "HTML" };
-  if (replyMarkup) payload.reply_markup = replyMarkup;
+  if (replyMarkup) payload.reply_markup = applyBrandButtonStyles(replyMarkup);
   return telegramRequest("sendMessage", payload);
 }
 
 async function sendPhoto(chatId, photo, caption, replyMarkup) {
   const payload = { chat_id: chatId, photo, caption, parse_mode: "HTML" };
-  if (replyMarkup) payload.reply_markup = replyMarkup;
+  if (replyMarkup) payload.reply_markup = applyBrandButtonStyles(replyMarkup);
   return telegramRequest("sendPhoto", payload);
 }
 
