@@ -2,6 +2,13 @@ const TELEGRAM_API = "https://api.telegram.org";
 const WELCOME_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/6339ffc4-f86e-44e3-a3fc-dbae16d18b90.jpeg";
 const SPOTIFY_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/4f92fdcd-7814-4062-9900-ca9fc7b0ae2f.png";
 const IPTV_FLOW_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/845a198f-0025-46c8-b21f-a165ce16109e.jpeg";
+const IPTV_FLOW_PLANS = [
+  { id: "daily", name: "Diário", price: "R$ 10,00" },
+  { id: "weekly", name: "Semanal", price: "R$ 20,00" },
+  { id: "monthly", name: "Mensal", price: "R$ 30,00" },
+  { id: "three_months", name: "3 meses", price: "R$ 60,00" },
+  { id: "lifetime", name: "Vitalício", price: "R$ 150,00" }
+];
 const MEMBERSHIP_GATE_IMAGE_URL = "https://gordinho-du7.vercel.app/acesso_restrito_gordinho_du7.jpg";
 
 const CATEGORIES = {
@@ -221,6 +228,35 @@ function findProduct(productId) {
   return null;
 }
 
+function iptvFlowKeyboard() {
+  return {
+    inline_keyboard: [
+      [
+        { text: "📅 Diário — R$ 10,00", callback_data: "iptv_plan:daily", style: "danger" },
+        { text: "🗓 Semanal — R$ 20,00", callback_data: "iptv_plan:weekly", style: "danger" }
+      ],
+      [
+        { text: "📆 Mensal — R$ 30,00", callback_data: "iptv_plan:monthly", style: "danger" },
+        { text: "📆 3 meses — R$ 60,00", callback_data: "iptv_plan:three_months", style: "danger" }
+      ],
+      [{ text: "👑 Vitalício — R$ 150,00", callback_data: "iptv_plan:lifetime", style: "danger" }],
+      [{ text: "💬 Consultar no suporte", callback_data: "support", style: "danger" }],
+      [{ text: "↩️ Ver categorias", callback_data: "catalog" }],
+      [{ text: "🏠 Menu principal", callback_data: "menu" }]
+    ]
+  };
+}
+
+function iptvFlowPlanKeyboard() {
+  return {
+    inline_keyboard: [
+      [{ text: "💬 Consultar no suporte", callback_data: "support", style: "danger" }],
+      [{ text: "↩️ Ver todos os planos", callback_data: "product:iptv_flow" }],
+      [{ text: "🏠 Menu principal", callback_data: "menu" }]
+    ]
+  };
+}
+
 function productListKeyboard(categoryKey) {
   const products = PRODUCTS[categoryKey] || [];
   return {
@@ -288,12 +324,12 @@ async function sendProduct(chatId, productId) {
   }
 
   if (product.id === "iptv_flow") {
-    return sendPhoto(
-      chatId,
-      IPTV_FLOW_BANNER_URL,
-      "📺 <b>IPTV FLOW</b>\n\n✨ Conheça o IPTV FLOW da GORDINHO DU7.\n💬 Consulte no suporte os planos, valores, compatibilidade e disponibilidade.",
-      productKeyboard
-    );
+    const plansText = IPTV_FLOW_PLANS
+      .map(plan => "• " + plan.name + ": <b>" + plan.price + "</b>")
+      .join("\n");
+    const caption = "📺 <b>IPTV FLOW</b>\n\n✨ Escolha o plano ideal para você:\n\n" +
+      plansText + "\n\n👇 Toque em um plano para continuar.";
+    return sendPhoto(chatId, IPTV_FLOW_BANNER_URL, caption, iptvFlowKeyboard());
   }
 
   return sendMessage(
@@ -441,6 +477,15 @@ async function handleCallback(callbackQuery) {
   }
   if (data.startsWith("product:")) {
     return sendProduct(chatId, data.slice("product:".length));
+  }
+  if (data.startsWith("iptv_plan:")) {
+    const planId = data.slice("iptv_plan:".length);
+    const plan = IPTV_FLOW_PLANS.find(item => item.id === planId);
+    if (!plan) return sendProduct(chatId, "iptv_flow");
+    const message = "📺 <b>IPTV FLOW — Plano " + plan.name + "</b>\n\n" +
+      "💰 <b>" + plan.price + "</b>\n\n" +
+      "⚡ Para confirmar a disponibilidade e concluir seu pedido, toque em <b>Consultar no suporte</b>.";
+    return sendMessage(chatId, message, iptvFlowPlanKeyboard());
   }
   if (data === "promotions") return sendPromotions(chatId);
   if (data === "support") return sendSupport(chatId);
