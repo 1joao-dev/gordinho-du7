@@ -20,7 +20,7 @@ async function telegramRequest(method, payload) {
 }
 
 async function sendMessage(chatId, text, replyMarkup) {
-  const payload = { chat_id: chatId, text };
+  const payload = { chat_id: chatId, text, parse_mode: "HTML" };
   if (replyMarkup) payload.reply_markup = replyMarkup;
   return telegramRequest("sendMessage", payload);
 }
