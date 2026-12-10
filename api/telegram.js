@@ -1,4 +1,5 @@
 const TELEGRAM_API = "https://api.telegram.org";
+const WELCOME_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/6339ffc4-f86e-44e3-a3fc-dbae16d18b90.jpeg";
 
 async function telegramRequest(method, payload) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -24,11 +25,46 @@ async function sendMessage(chatId, text, replyMarkup) {
   return telegramRequest("sendMessage", payload);
 }
 
+async function sendPhoto(chatId, photo, caption, replyMarkup) {
+  const payload = {
+    chat_id: chatId,
+    photo,
+    caption,
+    parse_mode: "HTML"
+  };
+  if (replyMarkup) payload.reply_markup = replyMarkup;
+  return telegramRequest("sendPhoto", payload);
+}
+
 async function answerCallbackQuery(callbackQueryId, text) {
   return telegramRequest("answerCallbackQuery", {
     callback_query_id: callbackQueryId,
     text
   });
+}
+
+function mainMenuKeyboard() {
+  return {
+    inline_keyboard: [
+      [
+        { text: "🛍 Ver produtos", callback_data: "catalog" },
+        { text: "🔥 Promoções", callback_data: "promotions" }
+      ],
+      [
+        { text: "💬 Suporte", callback_data: "support" },
+        { text: "📢 Canal oficial", callback_data: "channel" }
+      ]
+    ]
+  };
+}
+
+async function sendWelcome(chatId) {
+  return sendPhoto(
+    chatId,
+    WELCOME_BANNER_URL,
+    "<b>Bem-vindo(a) à loja oficial GORDINHO DU7!</b>\n\n🛍 Produtos digitais variados.\n⚡ Compra simples e entrega pelo próprio Telegram.\n\n<b>Escolha uma opção abaixo:</b>",
+    mainMenuKeyboard()
+  );
 }
 
 async function handleMessage(message) {
@@ -37,29 +73,30 @@ async function handleMessage(message) {
   if (!chatId || !text) return;
 
   if (text === "/start" || text === "/menu") {
-    return sendMessage(
-      chatId,
-      "Olá! 👋\nVocê está na loja oficial GORDINHO DU7.\n\nEscolha uma opção abaixo:",
-      {
-        inline_keyboard: [
-          [{ text: "🛍 Ver produtos", callback_data: "catalog" }],
-          [{ text: "💬 Falar com suporte", callback_data: "support" }]
-        ]
-      }
-    );
+    return sendWelcome(chatId);
   }
 
   if (text === "/catalog" || text === "/produtos") {
     return sendMessage(
       chatId,
-      "🛍 Nosso catálogo está sendo organizado. Em breve você poderá escolher seus produtos digitais por aqui!"
+      "🛍 <b>Catálogo GORDINHO DU7</b>\n\nEstamos preparando as categorias e os produtos. Em breve você poderá ver preços, escolher e comprar por aqui.",
+      {
+        inline_keyboard: [
+          [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+        ]
+      }
     );
   }
 
   if (text === "/help" || text === "/ajuda") {
     return sendMessage(
       chatId,
-      "Comandos disponíveis:\n/start — abrir o menu\n/catalog — ver produtos\n/help — ajuda"
+      "🤝 <b>Ajuda GORDINHO DU7</b>\n/start — abrir a loja\n/catalog — ver produtos\n/help — ajuda",
+      {
+        inline_keyboard: [
+          [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+        ]
+      }
     );
   }
 
@@ -71,24 +108,68 @@ async function handleCallback(callbackQuery) {
   const data = callbackQuery.data;
 
   await answerCallbackQuery(callbackQuery.id, "Só um instante...");
-
   if (!chatId) return;
+
+  if (data === "menu") {
+    return sendWelcome(chatId);
+  }
 
   if (data === "catalog") {
     return sendMessage(
       chatId,
-      "🛍 Nosso catálogo está sendo organizado. Em breve os produtos, preços e arquivos estarão disponíveis aqui."
+      "🛍 <b>Nosso catálogo está sendo preparado!</b>\n\nEm breve você poderá escolher seus produtos digitais, conferir os preços e comprar diretamente pelo bot.",
+      {
+        inline_keyboard: [
+          [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+        ]
+      }
+    );
+  }
+
+  if (data === "promotions") {
+    return sendMessage(
+      chatId,
+      "🔥 <b>Ofertas GORDINHO DU7</b>\n\nEstamos preparando as primeiras ofertas. Volte em breve para conferir as novidades!",
+      {
+        inline_keyboard: [
+          [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+        ]
+      }
     );
   }
 
   if (data === "support") {
     const username = (process.env.TELEGRAM_SUPPORT_USERNAME || "").replace(/^@/, "").trim();
     if (username) {
-      return sendMessage(chatId, "💬 Toque no botão abaixo para falar com nosso suporte.", {
-        inline_keyboard: [[{ text: "Abrir suporte", url: `https://t.me/${username}` }]]
+      return sendMessage(chatId, "💬 <b>Suporte GORDINHO DU7</b>\nToque no botão abaixo para falar com nossa equipe.", {
+        inline_keyboard: [
+          [{ text: "Falar com suporte", url: `https://t.me/${username}` }],
+          [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+        ]
       });
     }
-    return sendMessage(chatId, "💬 Nosso canal de suporte será divulgado em breve.");
+    return sendMessage(chatId, "💬 <b>Suporte GORDINHO DU7</b>\nNosso atendimento será divulgado em breve.", {
+      inline_keyboard: [
+        [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+      ]
+    });
+  }
+
+  if (data === "channel") {
+    const username = (process.env.TELEGRAM_CHANNEL_USERNAME || "").replace(/^@/, "").trim();
+    if (username) {
+      return sendMessage(chatId, "📢 <b>Canal oficial GORDINHO DU7</b>\nEntre no canal para acompanhar novidades e ofertas.", {
+        inline_keyboard: [
+          [{ text: "Entrar no canal", url: `https://t.me/${username}` }],
+          [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+        ]
+      });
+    }
+    return sendMessage(chatId, "📢 <b>Canal oficial em preparação</b>\nEm breve vamos divulgar o link do nosso canal por aqui.", {
+      inline_keyboard: [
+        [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+      ]
+    });
   }
 }
 
