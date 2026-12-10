@@ -118,6 +118,7 @@ async function configureTelegramMenu() {
   await telegramRequest("setMyCommands", {
     commands: [
       { command: "start", description: "Abrir a loja" },
+      { command: "menu", description: "Mostrar o menu principal" },
       { command: "catalog", description: "Ver categorias e produtos" },
       { command: "promocoes", description: "Ver ofertas da loja" },
       { command: "suporte", description: "Falar com o suporte" },
@@ -398,7 +399,7 @@ async function handleMessage(message) {
   if (text === "/help" || text === "/ajuda") {
     return sendMessage(
       chatId,
-      "🤝 <b>Ajuda GORDINHO DU7</b>\n/start — abrir a loja\n/catalog — ver produtos\n/promocoes — ver ofertas\n/suporte — falar com suporte\n/canal — canal oficial",
+      "🤝 <b>Ajuda GORDINHO DU7</b>\n/start — abrir a loja\n/menu — mostrar o menu principal\n/catalog — ver produtos\n/promocoes — ver ofertas\n/suporte — falar com suporte\n/canal — canal oficial",
       {
         inline_keyboard: [
           [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
