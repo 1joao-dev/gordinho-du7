@@ -2,30 +2,285 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#160d0b">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Loja digital GORDINHO DU7. Produtos digitais com atendimento pelo Telegram.">
   <title>GORDINHO DU7 | Loja Digital</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root{color-scheme:dark;--bg:#100b0a;--panel:#1d1210;--red:#d83b25;--gold:#f5b942;--text:#fff8ed;--muted:#c5b5a7}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#542018 0%,var(--bg) 58%);color:var(--text);font-family:Arial,Helvetica,sans-serif;display:grid;place-items:center;padding:24px}
-    main{width:min(100%,680px);text-align:center;background:linear-gradient(145deg,rgba(43,25,20,.96),rgba(20,13,12,.98));border:1px solid rgba(245,185,66,.35);border-radius:26px;padding:42px 28px;box-shadow:0 24px 80px #0008}
-    .mark{width:76px;height:76px;margin:0 auto 20px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),#f0782b);color:#21100b;font-size:30px;font-weight:900;box-shadow:0 10px 30px #d83b2540}
-    .eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
-    h1{font-size:clamp(30px,7vw,48px);line-height:1;margin:12px 0 10px;font-weight:900;letter-spacing:-.04em}
-    h1 span{color:var(--gold)}p{color:var(--muted);line-height:1.65;margin:0 auto;max-width:470px}
-    .status{display:inline-flex;align-items:center;gap:9px;margin-top:28px;padding:10px 15px;border-radius:999px;background:#153b2b;color:#b9f3ce;font-size:13px;font-weight:700}
-    .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80}
-    footer{margin-top:28px;color:#8f7f74;font-size:12px}
+    :root {
+      color-scheme: dark;
+      --bg: #080808;
+      --surface: #141414;
+      --surface-2: #1c1717;
+      --red: #d71920;
+      --red-dark: #8f0d16;
+      --gold: #f5bd35;
+      --orange: #ff6b19;
+      --silver: #e8e8e8;
+      --muted: #b9b9b9;
+      --line: rgba(245,189,53,.42);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #fff;
+      background:
+        radial-gradient(ellipse at 50% -12%, rgba(215,25,32,.30), transparent 48%),
+        radial-gradient(ellipse at 100% 35%, rgba(255,107,25,.09), transparent 42%),
+        var(--bg);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      padding: 0 14px calc(22px + var(--safe-bottom));
+    }
+    button { font: inherit; }
+    .app { width: min(100%, 720px); margin: 0 auto; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 18px 2px 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .crown {
+      width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center;
+      border: 1px solid var(--gold); border-radius: 14px;
+      background: linear-gradient(145deg, #2a1714, #090909);
+      color: var(--gold); font-size: 22px;
+      box-shadow: 0 0 22px rgba(215,25,32,.22), inset 0 0 12px rgba(245,189,53,.08);
+    }
+    .brand small { display: block; color: var(--gold); font-size: 9px; font-weight: 900; letter-spacing: .23em; }
+    .brand strong { display: block; margin-top: 2px; font-size: 18px; font-weight: 1000; letter-spacing: -.04em; }
+    .brand strong span { color: var(--red); text-shadow: 0 0 14px rgba(215,25,32,.4); }
+    .close {
+      border: 1px solid rgba(245,189,53,.45); border-radius: 999px;
+      background: #171313; color: var(--silver); padding: 9px 13px;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .hero {
+      position: relative; overflow: hidden; border-radius: 20px;
+      border: 1px solid var(--line); background: #100d0d;
+      box-shadow: 0 14px 36px rgba(0,0,0,.42), 0 0 24px rgba(215,25,32,.13);
+    }
+    .hero img { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }
+    .hero-copy {
+      padding: 14px 16px 16px;
+      background: linear-gradient(110deg, rgba(12,12,12,.98), rgba(37,10,12,.94));
+      border-top: 1px solid rgba(245,189,53,.35);
+    }
+    .eyebrow { color: var(--gold); font-size: 10px; font-weight: 900; letter-spacing: .2em; }
+    h1 { margin: 5px 0 5px; font-size: clamp(21px, 6vw, 29px); line-height: 1.05; letter-spacing: -.04em; }
+    h1 span { color: var(--red); }
+    .hero-copy p { margin: 0; color: #d2d2d2; font-size: 13px; line-height: 1.5; }
+    .trust {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin: 13px 0 22px;
+    }
+    .trust div {
+      min-width: 0; padding: 10px 5px; border: 1px solid rgba(245,189,53,.3);
+      border-radius: 12px; background: linear-gradient(145deg,#191414,#0d0d0d);
+      color: #eee; text-align: center; font-size: 10px; font-weight: 800;
+    }
+    .trust b { display: block; margin-bottom: 3px; color: var(--gold); font-size: 17px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin: 0 2px 12px; }
+    .section-head h2 { margin: 0; font-size: 19px; letter-spacing: -.03em; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .section-head .tag { color: var(--gold); font-size: 10px; font-weight: 900; letter-spacing: .12em; }
+    .categories {
+      display: flex; gap: 8px; overflow-x: auto; padding: 2px 1px 12px;
+      scrollbar-width: none;
+    }
+    .categories::-webkit-scrollbar { display: none; }
+    .category {
+      flex: 0 0 auto; padding: 10px 13px; border: 1px solid rgba(245,189,53,.38);
+      border-radius: 999px; background: #171313; color: #eee;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .category.active {
+      color: #fff; border-color: #ff6a31;
+      background: linear-gradient(100deg, #a90d18, #e11b22);
+      box-shadow: 0 0 17px rgba(215,25,32,.28);
+    }
+    .products { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+    .product {
+      display: flex; flex-direction: column; min-width: 0; padding: 13px;
+      border: 1px solid rgba(245,189,53,.34); border-radius: 16px;
+      background: linear-gradient(150deg, rgba(34,24,23,.98), rgba(13,13,13,.98));
+      box-shadow: inset 0 1px rgba(255,255,255,.035), 0 8px 20px rgba(0,0,0,.22);
+    }
+    .product-symbol {
+      width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 11px;
+      border: 1px solid rgba(245,189,53,.55); border-radius: 13px;
+      background: radial-gradient(circle at 30% 20%, #4b1a18, #151010 70%);
+      color: var(--gold); font-size: 22px; font-weight: 1000;
+      text-shadow: 0 0 13px rgba(255,107,25,.55);
+    }
+    .product h3 { margin: 0 0 5px; font-size: 15px; line-height: 1.2; }
+    .product p { min-height: 34px; margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .price { margin-top: auto; margin-bottom: 10px; color: var(--gold); font-size: 12px; font-weight: 900; }
+    .buy {
+      width: 100%; min-height: 40px; padding: 10px 9px; border: 1px solid #ff6c35;
+      border-radius: 11px; background: linear-gradient(105deg, #a80c17, #e21b22 65%, #b60d19);
+      color: #fff; font-size: 12px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 5px 15px rgba(215,25,32,.24), inset 0 1px rgba(255,255,255,.16);
+    }
+    .buy:active { transform: translateY(1px); filter: brightness(1.1); }
+    .empty {
+      grid-column: 1 / -1; padding: 25px 18px; text-align: center;
+      border: 1px dashed rgba(245,189,53,.45); border-radius: 16px;
+      background: rgba(20,16,16,.8);
+    }
+    .empty b { display: block; color: var(--gold); font-size: 15px; margin-bottom: 6px; }
+    .empty p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .footer {
+      margin-top: 22px; padding: 16px 10px 6px; border-top: 1px solid rgba(245,189,53,.22);
+      color: #9d9690; text-align: center; font-size: 10px; line-height: 1.6;
+    }
+    .footer strong { color: var(--gold); }
+    @media (min-width: 560px) {
+      body { padding-left: 22px; padding-right: 22px; }
+      .products { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .hero img { aspect-ratio: 16 / 6; }
+    }
+    @media (max-width: 360px) {
+      .products { grid-template-columns: 1fr; }
+      .trust div { font-size: 9px; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <div class="mark">DU7</div>
-    <div class="eyebrow">Loja digital</div>
-    <h1>GORDINHO <span>DU7</span></h1>
-    <p>Produtos digitais variados, compra simples e entrega direto pelo Telegram. Estamos preparando nossa loja para você.</p>
-    <div class="status"><span class="dot"></span> Estrutura inicial online</div>
-    <footer>© GORDINHO DU7</footer>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="crown">♛</div>
+        <div><small>LOJA DIGITAL</small><strong>GORDINHO <span>DU7</span></strong></div>
+      </div>
+      <button class="close" id="closeButton" type="button">Fechar</button>
+    </header>
+
+    <section class="hero">
+      <img src="https://gcdn.picsart.com/picsart-mcp/6339ffc4-f86e-44e3-a3fc-dbae16d18b90.jpeg" alt="Banner oficial GORDINHO DU7">
+      <div class="hero-copy">
+        <div class="eyebrow">BEM-VINDO À NOSSA LOJA</div>
+        <h1>Produtos digitais. <span>Do seu jeito.</span></h1>
+        <p>Explore as categorias, escolha seu produto e consulte tudo direto pelo Telegram.</p>
+      </div>
+    </section>
+
+    <section class="trust" aria-label="Benefícios">
+      <div><b>⚡</b>Atendimento rápido</div>
+      <div><b>🛡️</b>Compra segura</div>
+      <div><b>👑</b>Suporte no Telegram</div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div><h2>Nosso catálogo</h2><p>Escolha uma categoria para começar.</p></div>
+        <span class="tag">DU7 STORE</span>
+      </div>
+      <nav class="categories" id="categories" aria-label="Categorias"></nav>
+      <div class="products" id="products"></div>
+    </section>
+
+    <footer class="footer">
+      <strong>GORDINHO DU7</strong> · Loja digital oficial<br>
+      Atendimento e consultas realizados pelo Telegram.
+    </footer>
   </main>
+
+  <script>
+    (function () {
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        try { tg.setHeaderColor("#090909"); } catch (e) {}
+        try { tg.setBackgroundColor("#080808"); } catch (e) {}
+      }
+
+      const categories = [
+        { id: "streaming", label: "📺 Streaming", title: "Streaming" },
+        { id: "iptv", label: "📡 IPTV", title: "IPTV" },
+        { id: "arts", label: "🎨 Artes digitais", title: "Artes digitais" },
+        { id: "bots", label: "🤖 Bots e programação", title: "Bots e programação" },
+        { id: "other", label: "📦 Outros", title: "Outros produtos" }
+      ];
+
+      const productsByCategory = {
+        streaming: [
+          { id: "spotify", name: "Spotify", symbol: "♫", description: "Assinatura oficial de música." },
+          { id: "netflix", name: "Netflix", symbol: "N", description: "Filmes e séries para assistir." },
+          { id: "prime_video", name: "Prime Video", symbol: "▶", description: "Filmes, séries e entretenimento." },
+          { id: "disney_plus", name: "Disney+", symbol: "✦", description: "Filmes e séries para toda a família." },
+          { id: "globoplay", name: "Globoplay", symbol: "G", description: "Conteúdos e produções Globoplay." },
+          { id: "youtube_premium", name: "YouTube Premium", symbol: "▶", description: "Recursos Premium do YouTube." }
+        ],
+        arts: [
+          { id: "artes_bolha", name: "Artes bolha", symbol: "✧", description: "Artes digitais personalizadas com efeito bolha." }
+        ]
+      };
+
+      const categoriesNode = document.getElementById("categories");
+      const productsNode = document.getElementById("products");
+      const closeButton = document.getElementById("closeButton");
+
+      function openProduct(productId) {
+        const url = "https://t.me/GordinhoDU7Bot?start=produto_" + encodeURIComponent(productId);
+        if (tg && typeof tg.openTelegramLink === "function") {
+          tg.openTelegramLink(url);
+        } else {
+          window.location.href = url;
+        }
+      }
+
+      function renderProducts(categoryId) {
+        const items = productsByCategory[categoryId] || [];
+        if (!items.length) {
+          productsNode.innerHTML = '<div class="empty"><b>👑 Estamos preparando esta categoria!</b><p>Em breve teremos novidades por aqui. Enquanto isso, explore os produtos disponíveis.</p></div>';
+          return;
+        }
+        productsNode.innerHTML = items.map(function (item) {
+          return '<article class="product">' +
+            '<div class="product-symbol">' + item.symbol + '</div>' +
+            '<h3>' + item.name + '</h3>' +
+            '<p>' + item.description + '</p>' +
+            '<div class="price">Preço sob consulta</div>' +
+            '<button class="buy" type="button" data-product="' + item.id + '">🛍 Consultar produto</button>' +
+            '</article>';
+        }).join("");
+        productsNode.querySelectorAll("[data-product]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (tg && tg.HapticFeedback) {
+              try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {}
+            }
+            openProduct(button.getAttribute("data-product"));
+          });
+        });
+      }
+
+      function selectCategory(categoryId) {
+        categoriesNode.querySelectorAll(".category").forEach(function (button) {
+          button.classList.toggle("active", button.getAttribute("data-category") === categoryId);
+        });
+        renderProducts(categoryId);
+      }
+
+      categoriesNode.innerHTML = categories.map(function (category) {
+        return '<button type="button" class="category" data-category="' + category.id + '">' + category.label + '</button>';
+      }).join("");
+
+      categoriesNode.querySelectorAll("[data-category]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          selectCategory(button.getAttribute("data-category"));
+        });
+      });
+
+      closeButton.addEventListener("click", function () {
+        if (tg && typeof tg.close === "function") tg.close();
+        else window.location.href = "https://t.me/GordinhoDU7Bot";
+      });
+
+      selectCategory("streaming");
+    })();
+  </script>
 </body>
 </html>
