@@ -287,14 +287,11 @@ async function handleCallback(callbackQuery) {
     try {
       const isMember = await checkChannelMembership(userId);
       if (isMember) {
-        await answerCallbackQuery(callbackQuery.id, "Acesso liberado! Bem-vindo(a).");
         return sendWelcome(chatId);
       }
-      await answerCallbackQuery(callbackQuery.id, "Você ainda não entrou no canal.");
       return sendMembershipGate(chatId);
     } catch (error) {
       console.error("Channel membership verification failed:", error.message);
-      await answerCallbackQuery(callbackQuery.id, "Não foi possível verificar agora.");
       return sendMembershipGate(chatId, true);
     }
   }
