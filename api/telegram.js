@@ -231,6 +231,7 @@ async function sendCategory(chatId, categoryKey) {
   const category = CATEGORIES[categoryKey];
   if (!category) return sendCategories(chatId);
 
+  if (categoryKey === "iptv") return sendProduct(chatId, "iptv_flow");
   const products = PRODUCTS[categoryKey] || [];
   if (products.length) {
     return sendMessage(
@@ -257,10 +258,13 @@ async function sendProduct(chatId, productId) {
   if (!product) return sendCategories(chatId);
 
   const category = CATEGORIES[product.categoryKey];
+  const backButton = product.categoryKey === "iptv"
+    ? { text: "↩️ Ver categorias", callback_data: "catalog" }
+    : { text: `↩️ Voltar para ${category.title}`, callback_data: `category:${product.categoryKey}` };
   const productKeyboard = {
     inline_keyboard: [
       [{ text: "💬 Consultar no suporte", callback_data: "support", style: "danger" }],
-      [{ text: `↩️ Voltar para ${category.title}`, callback_data: `category:${product.categoryKey}` }],
+      [backButton],
       [{ text: "🏠 Menu principal", callback_data: "menu" }]
     ]
   };
@@ -278,7 +282,7 @@ async function sendProduct(chatId, productId) {
     return sendPhoto(
       chatId,
       IPTV_FLOW_BANNER_URL,
-      "📺 <b>IPTV FLOW</b>\\n\\n✨ Conheça o IPTV FLOW da GORDINHO DU7.\\n💬 Consulte no suporte os planos, valores, compatibilidade e disponibilidade.",
+      "📺 <b>IPTV FLOW</b>\n\n✨ Conheça o IPTV FLOW da GORDINHO DU7.\n💬 Consulte no suporte os planos, valores, compatibilidade e disponibilidade.",
       productKeyboard
     );
   }
