@@ -1,6 +1,6 @@
 const TELEGRAM_API = "https://api.telegram.org";
 const WELCOME_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/6339ffc4-f86e-44e3-a3fc-dbae16d18b90.jpeg";
-const SPOTIFY_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/fe9bc58a-f9c0-4b0c-8166-ec25aad25544.png";
+const SPOTIFY_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/4f92fdcd-7814-4062-9900-ca9fc7b0ae2f.png";
 const MEMBERSHIP_GATE_IMAGE_URL = "https://gordinho-du7.vercel.app/acesso_restrito_gordinho_du7.jpg";
 
 const CATEGORIES = {
