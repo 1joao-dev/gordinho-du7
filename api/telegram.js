@@ -42,6 +42,23 @@ async function telegramRequest(method, payload) {
   return data.result;
 }
 
+async function configureTelegramMenu() {
+  await telegramRequest("setMyCommands", {
+    commands: [
+      { command: "start", description: "Abrir a loja" },
+      { command: "catalog", description: "Ver categorias e produtos" },
+      { command: "promocoes", description: "Ver ofertas da loja" },
+      { command: "suporte", description: "Falar com o suporte" },
+      { command: "canal", description: "Abrir o canal oficial" },
+      { command: "help", description: "Ajuda e informações" }
+    ]
+  });
+
+  await telegramRequest("setChatMenuButton", {
+    menu_button: { type: "commands" }
+  });
+}
+
 async function sendMessage(chatId, text, replyMarkup) {
   const payload = { chat_id: chatId, text, parse_mode: "HTML" };
   if (replyMarkup) payload.reply_markup = replyMarkup;
@@ -122,23 +139,76 @@ async function sendWelcome(chatId) {
   );
 }
 
+async function sendPromotions(chatId) {
+  return sendMessage(
+    chatId,
+    "🔥 <b>Ofertas GORDINHO DU7</b>\n\nEstamos preparando as primeiras ofertas. Volte em breve para conferir as novidades!",
+    {
+      inline_keyboard: [
+        [{ text: "🛍 Ver categorias", callback_data: "catalog" }],
+        [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+      ]
+    }
+  );
+}
+
+async function sendSupport(chatId) {
+  const username = (process.env.TELEGRAM_SUPPORT_USERNAME || "").replace(/^@/, "").trim();
+  if (username) {
+    return sendMessage(chatId, "💬 <b>Suporte GORDINHO DU7</b>\nToque no botão abaixo para falar com nossa equipe.", {
+      inline_keyboard: [
+        [{ text: "Falar com suporte", url: `https://t.me/${username}` }],
+        [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+      ]
+    });
+  }
+  return sendMessage(chatId, "💬 <b>Suporte GORDINHO DU7</b>\nNosso atendimento será divulgado em breve.", {
+    inline_keyboard: [
+      [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+    ]
+  });
+}
+
+async function sendChannel(chatId) {
+  const username = (process.env.TELEGRAM_CHANNEL_USERNAME || "").replace(/^@/, "").trim();
+  if (username) {
+    return sendMessage(chatId, "📢 <b>Canal oficial GORDINHO DU7</b>\nEntre no canal para acompanhar novidades e ofertas.", {
+      inline_keyboard: [
+        [{ text: "Entrar no canal", url: `https://t.me/${username}` }],
+        [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+      ]
+    });
+  }
+  return sendMessage(chatId, "📢 <b>Canal oficial em preparação</b>\nEm breve vamos divulgar o link do nosso canal por aqui.", {
+    inline_keyboard: [
+      [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+    ]
+  });
+}
+
 async function handleMessage(message) {
   const chatId = message.chat && message.chat.id;
   const text = (message.text || "").trim();
   if (!chatId || !text) return;
 
   if (text === "/start" || text === "/menu") {
+    try {
+      await configureTelegramMenu();
+    } catch (error) {
+      console.error("Could not configure Telegram command menu:", error.message);
+    }
     return sendWelcome(chatId);
   }
 
-  if (text === "/catalog" || text === "/produtos") {
-    return sendCategories(chatId);
-  }
+  if (text === "/catalog" || text === "/produtos") return sendCategories(chatId);
+  if (text === "/promocoes") return sendPromotions(chatId);
+  if (text === "/suporte") return sendSupport(chatId);
+  if (text === "/canal") return sendChannel(chatId);
 
   if (text === "/help" || text === "/ajuda") {
     return sendMessage(
       chatId,
-      "🤝 <b>Ajuda GORDINHO DU7</b>\n/start — abrir a loja\n/catalog — ver produtos\n/help — ajuda",
+      "🤝 <b>Ajuda GORDINHO DU7</b>\n/start — abrir a loja\n/catalog — ver produtos\n/promocoes — ver ofertas\n/suporte — falar com suporte\n/canal — canal oficial",
       {
         inline_keyboard: [
           [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
@@ -147,7 +217,7 @@ async function handleMessage(message) {
     );
   }
 
-  return sendMessage(chatId, "Use /menu para ver as opções da loja. 😊");
+  return sendMessage(chatId, "Use o botão Menu ao lado da caixa de mensagem para ver as opções. 😊");
 }
 
 async function handleCallback(callbackQuery) {
@@ -159,57 +229,12 @@ async function handleCallback(callbackQuery) {
 
   if (data === "menu") return sendWelcome(chatId);
   if (data === "catalog") return sendCategories(chatId);
-
   if (data.startsWith("category:")) {
     return sendCategory(chatId, data.slice("category:".length));
   }
-
-  if (data === "promotions") {
-    return sendMessage(
-      chatId,
-      "🔥 <b>Ofertas GORDINHO DU7</b>\n\nEstamos preparando as primeiras ofertas. Volte em breve para conferir as novidades!",
-      {
-        inline_keyboard: [
-          [{ text: "🛍 Ver categorias", callback_data: "catalog" }],
-          [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
-        ]
-      }
-    );
-  }
-
-  if (data === "support") {
-    const username = (process.env.TELEGRAM_SUPPORT_USERNAME || "").replace(/^@/, "").trim();
-    if (username) {
-      return sendMessage(chatId, "💬 <b>Suporte GORDINHO DU7</b>\nToque no botão abaixo para falar com nossa equipe.", {
-        inline_keyboard: [
-          [{ text: "Falar com suporte", url: `https://t.me/${username}` }],
-          [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
-        ]
-      });
-    }
-    return sendMessage(chatId, "💬 <b>Suporte GORDINHO DU7</b>\nNosso atendimento será divulgado em breve.", {
-      inline_keyboard: [
-        [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
-      ]
-    });
-  }
-
-  if (data === "channel") {
-    const username = (process.env.TELEGRAM_CHANNEL_USERNAME || "").replace(/^@/, "").trim();
-    if (username) {
-      return sendMessage(chatId, "📢 <b>Canal oficial GORDINHO DU7</b>\nEntre no canal para acompanhar novidades e ofertas.", {
-        inline_keyboard: [
-          [{ text: "Entrar no canal", url: `https://t.me/${username}` }],
-          [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
-        ]
-      });
-    }
-    return sendMessage(chatId, "📢 <b>Canal oficial em preparação</b>\nEm breve vamos divulgar o link do nosso canal por aqui.", {
-      inline_keyboard: [
-        [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
-      ]
-    });
-  }
+  if (data === "promotions") return sendPromotions(chatId);
+  if (data === "support") return sendSupport(chatId);
+  if (data === "channel") return sendChannel(chatId);
 }
 
 module.exports = async function handler(req, res) {
