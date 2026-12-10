@@ -13,12 +13,12 @@ module.exports = async function handler(req, res) {
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
-  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  const productionHost = "gordinho-du7.vercel.app";
 
-  if (!token || !webhookSecret || !host) {
+  if (!token || !webhookSecret) {
     return res.status(503).json({
       ok: false,
-      error: "Configure TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET and deploy the project first"
+      error: "Configure TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET in Vercel, then redeploy"
     });
   }
 
@@ -31,7 +31,7 @@ module.exports = async function handler(req, res) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        url: `https://${host}/api/telegram`,
+        url: `https://${productionHost}/api/telegram`,
         secret_token: webhookSecret,
         allowed_updates: ["message", "callback_query"]
       })
