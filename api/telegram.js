@@ -211,14 +211,14 @@ async function sendCategory(chatId, categoryKey) {
   if (products.length) {
     return sendMessage(
       chatId,
-      `<b>${category.title}</b>\\n\\n${category.description}\\n\\nEscolha o produto que deseja consultar:`,
+      `<b>${category.title}</b>\n\n${category.description}\n\nEscolha o produto que deseja consultar:`,
       productListKeyboard(categoryKey)
     );
   }
 
   return sendMessage(
     chatId,
-    `<b>${category.title}</b>\\n\\n${category.description}\\n\\n🛒 <i>Estamos organizando os produtos desta categoria. Em breve teremos novidades!</i>`,
+    `<b>${category.title}</b>\n\n${category.description}\n\n🛒 <i>Estamos organizando os produtos desta categoria. Em breve teremos novidades!</i>`,
     {
       inline_keyboard: [
         [{ text: "↩️ Ver categorias", callback_data: "catalog" }],
@@ -235,7 +235,7 @@ async function sendProduct(chatId, productId) {
   const category = CATEGORIES[product.categoryKey];
   return sendMessage(
     chatId,
-    `<b>${product.name}</b>\\n\\n${product.description}\\n\\n💰 <b>Preço:</b> Sob consulta\\n\\nConsulte disponibilidade e condições pelo suporte. As assinaturas são fornecidas por meios oficiais e autorizados.`,
+    `<b>${product.name}</b>\n\n${product.description}\n\n💰 <b>Preço:</b> Sob consulta\n\nConsulte disponibilidade e condições pelo suporte.`,
     {
       inline_keyboard: [
         [{ text: "💬 Consultar no suporte", callback_data: "support" }],
