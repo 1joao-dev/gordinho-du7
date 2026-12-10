@@ -80,7 +80,7 @@ function membershipKeyboard() {
   const channel = getChannelUsername();
   return {
     inline_keyboard: [
-      [{ text: "📢 Entrar no canal oficial", url: `https://t.me/${channel}` }],
+      [{ text: "📢 Entrar no canal oficial", url: `https://t.me/${channel}`, style: "danger" }],
       [{ text: "✅ Já entrei — verificar acesso", callback_data: "check_membership" }]
     ]
   };
@@ -122,7 +122,11 @@ async function configureTelegramMenu() {
   });
 
   await telegramRequest("setChatMenuButton", {
-    menu_button: { type: "commands" }
+    menu_button: {
+      type: "web_app",
+      text: "🛍 Loja DU7",
+      web_app: { url: "https://gordinho-du7.vercel.app/" }
+    }
   });
 }
 
@@ -148,8 +152,9 @@ async function answerCallbackQuery(callbackQueryId, text) {
 function mainMenuKeyboard() {
   return {
     inline_keyboard: [
+      [{ text: "🛍 Abrir loja", web_app: { url: "https://gordinho-du7.vercel.app/" }, style: "danger" }],
       [
-        { text: "🛍 Ver produtos", callback_data: "catalog" },
+        { text: "🛍 Ver categorias", callback_data: "catalog", style: "danger" },
         { text: "🔥 Promoções", callback_data: "promotions" }
       ],
       [
@@ -163,11 +168,11 @@ function mainMenuKeyboard() {
 function categoriesKeyboard() {
   return {
     inline_keyboard: [
-      [{ text: "📺 Streaming", callback_data: "category:streaming" }],
-      [{ text: "📡 IPTV", callback_data: "category:iptv" }],
-      [{ text: "🎨 Artes digitais", callback_data: "category:arts" }],
-      [{ text: "🤖 Bots e programação", callback_data: "category:bots" }],
-      [{ text: "📦 Outros produtos", callback_data: "category:other" }],
+      [{ text: "📺 Streaming", callback_data: "category:streaming", style: "danger" }],
+      [{ text: "📡 IPTV", callback_data: "category:iptv", style: "danger" }],
+      [{ text: "🎨 Artes digitais", callback_data: "category:arts", style: "danger" }],
+      [{ text: "🤖 Bots e programação", callback_data: "category:bots", style: "danger" }],
+      [{ text: "📦 Outros produtos", callback_data: "category:other", style: "danger" }],
       [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
     ]
   };
@@ -195,7 +200,8 @@ function productListKeyboard(categoryKey) {
     inline_keyboard: [
       ...products.map(product => [{
         text: `🔹 ${product.name}`,
-        callback_data: `product:${product.id}`
+        callback_data: `product:${product.id}`,
+        style: "danger"
       }]),
       [{ text: "↩️ Ver categorias", callback_data: "catalog" }],
       [{ text: "🏠 Menu principal", callback_data: "menu" }]
@@ -238,7 +244,7 @@ async function sendProduct(chatId, productId) {
     `<b>${product.name}</b>\n\n${product.description}\n\n💰 <b>Preço:</b> Sob consulta\n\nConsulte disponibilidade e condições pelo suporte.`,
     {
       inline_keyboard: [
-        [{ text: "💬 Consultar no suporte", callback_data: "support" }],
+        [{ text: "💬 Consultar no suporte", callback_data: "support", style: "danger" }],
         [{ text: `↩️ Voltar para ${category.title}`, callback_data: `category:${product.categoryKey}` }],
         [{ text: "🏠 Menu principal", callback_data: "menu" }]
       ]
@@ -261,7 +267,7 @@ async function sendPromotions(chatId) {
     "🔥 <b>Ofertas GORDINHO DU7</b>\n\nEstamos preparando as primeiras ofertas. Volte em breve para conferir as novidades!",
     {
       inline_keyboard: [
-        [{ text: "🛍 Ver categorias", callback_data: "catalog" }],
+        [{ text: "🛍 Ver categorias", callback_data: "catalog", style: "danger" }],
         [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
       ]
     }
@@ -273,7 +279,7 @@ async function sendSupport(chatId) {
   if (username) {
     return sendMessage(chatId, "💬 <b>Suporte GORDINHO DU7</b>\nToque no botão abaixo para falar com nossa equipe.", {
       inline_keyboard: [
-        [{ text: "Falar com suporte", url: `https://t.me/${username}` }],
+        [{ text: "Falar com suporte", url: `https://t.me/${username}`, style: "danger" }],
         [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
       ]
     });
@@ -290,7 +296,7 @@ async function sendChannel(chatId) {
   if (username) {
     return sendMessage(chatId, "📢 <b>Canal oficial GORDINHO DU7</b>\nEntre no canal para acompanhar novidades e ofertas.", {
       inline_keyboard: [
-        [{ text: "Entrar no canal", url: `https://t.me/${username}` }],
+        [{ text: "Entrar no canal", url: `https://t.me/${username}`, style: "danger" }],
         [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
       ]
     });
@@ -306,9 +312,10 @@ async function handleMessage(message) {
   const chatId = message.chat && message.chat.id;
   const userId = message.from && message.from.id;
   const text = (message.text || "").trim();
+  const startMatch = text.match(/^\/start(?:@\w+)?(?:\s+([A-Za-z0-9_-]+))?$/);
   if (!chatId || !userId || !text) return;
 
-  if (text === "/start") {
+  if (startMatch) {
     try {
       await configureTelegramMenu();
     } catch (error) {
@@ -318,7 +325,14 @@ async function handleMessage(message) {
 
   if (!(await isUserAllowed(userId, chatId))) return;
 
-  if (text === "/start" || text === "/menu") return sendWelcome(chatId);
+  if (startMatch) {
+    const payload = startMatch[1] || "";
+    if (payload.startsWith("produto_")) {
+      return sendProduct(chatId, payload.slice("produto_".length));
+    }
+    return sendWelcome(chatId);
+  }
+  if (text === "/menu") return sendWelcome(chatId);
   if (text === "/catalog" || text === "/produtos") return sendCategories(chatId);
   if (text === "/promocoes") return sendPromotions(chatId);
   if (text === "/suporte") return sendSupport(chatId);
