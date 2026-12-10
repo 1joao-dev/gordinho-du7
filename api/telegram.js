@@ -1,6 +1,29 @@
 const TELEGRAM_API = "https://api.telegram.org";
 const WELCOME_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/6339ffc4-f86e-44e3-a3fc-dbae16d18b90.jpeg";
 
+const CATEGORIES = {
+  streaming: {
+    title: "📺 Streaming",
+    description: "Assinaturas e acessos oficiais, sempre com autorização dos serviços."
+  },
+  iptv: {
+    title: "📡 IPTV",
+    description: "Serviços de TV pela internet com conteúdo devidamente licenciado."
+  },
+  arts: {
+    title: "🎨 Artes digitais",
+    description: "Artes, banners, logos e materiais visuais personalizados."
+  },
+  bots: {
+    title: "🤖 Bots e programação",
+    description: "Criação, configuração e personalização de bots para Telegram."
+  },
+  other: {
+    title: "📦 Outros produtos",
+    description: "Novidades e outros produtos digitais serão adicionados aqui."
+  }
+};
+
 async function telegramRequest(method, payload) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN is not configured");
@@ -26,12 +49,7 @@ async function sendMessage(chatId, text, replyMarkup) {
 }
 
 async function sendPhoto(chatId, photo, caption, replyMarkup) {
-  const payload = {
-    chat_id: chatId,
-    photo,
-    caption,
-    parse_mode: "HTML"
-  };
+  const payload = { chat_id: chatId, photo, caption, parse_mode: "HTML" };
   if (replyMarkup) payload.reply_markup = replyMarkup;
   return telegramRequest("sendPhoto", payload);
 }
@@ -58,6 +76,43 @@ function mainMenuKeyboard() {
   };
 }
 
+function categoriesKeyboard() {
+  return {
+    inline_keyboard: [
+      [{ text: "📺 Streaming", callback_data: "category:streaming" }],
+      [{ text: "📡 IPTV", callback_data: "category:iptv" }],
+      [{ text: "🎨 Artes digitais", callback_data: "category:arts" }],
+      [{ text: "🤖 Bots e programação", callback_data: "category:bots" }],
+      [{ text: "📦 Outros produtos", callback_data: "category:other" }],
+      [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
+    ]
+  };
+}
+
+async function sendCategories(chatId) {
+  return sendMessage(
+    chatId,
+    "🛍 <b>CATÁLOGO GORDINHO DU7</b>\n\nEscolha uma categoria para explorar:\n\n📺 Streaming\n📡 IPTV\n🎨 Artes digitais\n🤖 Bots e programação\n📦 Outros produtos\n\nNovos produtos serão adicionados por aqui!",
+    categoriesKeyboard()
+  );
+}
+
+async function sendCategory(chatId, categoryKey) {
+  const category = CATEGORIES[categoryKey];
+  if (!category) return sendCategories(chatId);
+
+  return sendMessage(
+    chatId,
+    `<b>${category.title}</b>\n\n${category.description}\n\n🛒 <i>Estamos organizando os produtos desta categoria. Em breve você poderá consultar opções e preços por aqui.</i>`,
+    {
+      inline_keyboard: [
+        [{ text: "↩️ Ver categorias", callback_data: "catalog" }],
+        [{ text: "🏠 Menu principal", callback_data: "menu" }]
+      ]
+    }
+  );
+}
+
 async function sendWelcome(chatId) {
   return sendPhoto(
     chatId,
@@ -77,15 +132,7 @@ async function handleMessage(message) {
   }
 
   if (text === "/catalog" || text === "/produtos") {
-    return sendMessage(
-      chatId,
-      "🛍 <b>Catálogo GORDINHO DU7</b>\n\nEstamos preparando as categorias e os produtos. Em breve você poderá ver preços, escolher e comprar por aqui.",
-      {
-        inline_keyboard: [
-          [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
-        ]
-      }
-    );
+    return sendCategories(chatId);
   }
 
   if (text === "/help" || text === "/ajuda") {
@@ -105,25 +152,16 @@ async function handleMessage(message) {
 
 async function handleCallback(callbackQuery) {
   const chatId = callbackQuery.message && callbackQuery.message.chat.id;
-  const data = callbackQuery.data;
+  const data = callbackQuery.data || "";
 
   await answerCallbackQuery(callbackQuery.id, "Só um instante...");
   if (!chatId) return;
 
-  if (data === "menu") {
-    return sendWelcome(chatId);
-  }
+  if (data === "menu") return sendWelcome(chatId);
+  if (data === "catalog") return sendCategories(chatId);
 
-  if (data === "catalog") {
-    return sendMessage(
-      chatId,
-      "🛍 <b>Nosso catálogo está sendo preparado!</b>\n\nEm breve você poderá escolher seus produtos digitais, conferir os preços e comprar diretamente pelo bot.",
-      {
-        inline_keyboard: [
-          [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
-        ]
-      }
-    );
+  if (data.startsWith("category:")) {
+    return sendCategory(chatId, data.slice("category:".length));
   }
 
   if (data === "promotions") {
@@ -132,6 +170,7 @@ async function handleCallback(callbackQuery) {
       "🔥 <b>Ofertas GORDINHO DU7</b>\n\nEstamos preparando as primeiras ofertas. Volte em breve para conferir as novidades!",
       {
         inline_keyboard: [
+          [{ text: "🛍 Ver categorias", callback_data: "catalog" }],
           [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
         ]
       }
