@@ -31,3 +31,13 @@ Gere valores fortes e diferentes para `TELEGRAM_WEBHOOK_SECRET` e `SETUP_SECRET`
 - Entrega automática e registro dos pedidos.
 
 **Importante:** a entrega de arquivos e o pagamento ainda não estão ativados nesta versão inicial. Só serão liberados após a integração e os testes de confirmação do Pix.
+
+
+## Ofertas automáticas no canal
+
+- O endpoint `/api/cron/offers` publica uma oferta diária no canal configurado em `TELEGRAM_CHANNEL_USERNAME`.
+- O horário padrão é 10h de Brasília (13h UTC).
+- O bot precisa ser administrador do canal e ter permissão para publicar mensagens.
+- As publicações alternam entre Spotify Premium e IPTV FLOW e levam o cliente diretamente ao produto correspondente no bot.
+- Configure `CRON_SECRET` como variável sensível na Vercel. O projeto já usa essa variável para proteger a chamada do cron.
+- O comando `/promocoes` no bot mostra a mesma oferta do dia.
