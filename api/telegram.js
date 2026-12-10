@@ -9,6 +9,21 @@ const IPTV_FLOW_PLANS = [
   { id: "three_months", name: "3 meses", price: "R$ 60,00" },
   { id: "lifetime", name: "Vitalício", price: "R$ 150,00" }
 ];
+const CHANNEL_OFFERS = [
+  {
+    productId: "spotify",
+    title: "Spotify Premium — 1 mês",
+    price: "R$ 15,00",
+    description: "🎧 Música sem anúncios, com opção de ouvir offline.",
+    banner: SPOTIFY_BANNER_URL
+  },
+  {
+    productId: "iptv_flow",
+    title: "IPTV FLOW",
+    description: "📺 Canais ao vivo, filmes e séries em diferentes planos.",
+    banner: IPTV_FLOW_BANNER_URL
+  }
+];
 const MEMBERSHIP_GATE_IMAGE_URL = "https://gordinho-du7.vercel.app/acesso_restrito_gordinho_du7.jpg";
 
 const CATEGORIES = {
@@ -355,16 +370,79 @@ async function sendWelcome(chatId, includeNavigation = false) {
   );
 }
 
+function getDailyChannelOffer() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+  const date = Object.fromEntries(parts.filter(part => part.type !== "literal").map(part => [part.type, part.value]));
+  const dayNumber = Math.floor(Date.UTC(Number(date.year), Number(date.month) - 1, Number(date.day)) / 86400000);
+  return CHANNEL_OFFERS[dayNumber % CHANNEL_OFFERS.length];
+}
+
+function buildChannelOfferCaption(offer) {
+  const product = findProduct(offer.productId);
+  const title = product ? product.name : offer.title;
+  const priceDetails = offer.productId === "iptv_flow"
+    ? IPTV_FLOW_PLANS.map(plan => "• " + plan.name + ": <b>" + plan.price + "</b>").join("\n")
+    : "💰 <b>" + offer.price + "</b>";
+
+  return "🔥 <b>OFERTA DO DIA — GORDINHO DU7</b>\n\n" +
+    "✨ <b>" + title + "</b>\n" +
+    offer.description + "\n\n" +
+    priceDetails + "\n\n" +
+    "⚡ Confira os detalhes e acesse a oferta pelo nosso bot.";
+}
+
+function channelOfferKeyboard(offer) {
+  return {
+    inline_keyboard: [[{
+      text: "🛍 Ver oferta no bot",
+      url: "https://t.me/GordinhoDU7Bot?start=produto_" + offer.productId,
+      style: "danger"
+    }]]
+  };
+}
+
+async function publishDailyChannelOffer() {
+  const channel = getChannelUsername();
+  if (!channel) throw new Error("TELEGRAM_CHANNEL_USERNAME não está configurado");
+
+  const bot = await telegramRequest("getMe", {});
+  const member = await telegramRequest("getChatMember", {
+    chat_id: "@" + channel,
+    user_id: bot.id
+  });
+  const canPost = member.status === "creator" ||
+    (member.status === "administrator" && member.can_post_messages !== false);
+  if (!canPost) {
+    throw new Error("Adicione o bot como administrador do canal com permissão para publicar mensagens.");
+  }
+
+  const offer = getDailyChannelOffer();
+  const message = await sendPhoto(
+    "@" + channel,
+    offer.banner,
+    buildChannelOfferCaption(offer),
+    channelOfferKeyboard(offer)
+  );
+
+  return {
+    channel: "@" + channel,
+    offer: offer.title,
+    messageId: message.message_id
+  };
+}
+
 async function sendPromotions(chatId) {
-  return sendMessage(
+  const offer = getDailyChannelOffer();
+  return sendPhoto(
     chatId,
-    "🔥 <b>Ofertas GORDINHO DU7</b>\n\nEstamos preparando as primeiras ofertas. Volte em breve para conferir as novidades!",
-    {
-      inline_keyboard: [
-        [{ text: "🛍 Ver categorias", callback_data: "catalog", style: "danger" }],
-        [{ text: "⬅️ Voltar ao menu", callback_data: "menu" }]
-      ]
-    }
+    offer.banner,
+    buildChannelOfferCaption(offer),
+    channelOfferKeyboard(offer)
   );
 }
 
@@ -521,3 +599,5 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ ok: false, error: "Could not process Telegram update" });
   }
 };
+
+module.exports.publishDailyChannelOffer = publishDailyChannelOffer;
