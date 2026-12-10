@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#160d0b">
+<title>Configurar Telegram | GORDINHO DU7</title>
+<style>
+:root{color-scheme:dark;--bg:#100b0a;--panel:#211512;--gold:#f5b942;--red:#d83b25;--text:#fff8ed;--muted:#c5b5a7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:radial-gradient(ellipse at top,#542018,var(--bg) 62%);font-family:Arial,sans-serif;color:var(--text)}
+main{width:min(100%,520px);padding:30px 24px;background:var(--panel);border:1px solid #f5b94255;border-radius:22px;box-shadow:0 20px 70px #0008}
+.brand{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.2em;text-align:center}
+h1{text-align:center;font-size:28px;margin:10px 0 8px}p{color:var(--muted);line-height:1.55;font-size:14px}
+label{display:block;font-weight:700;font-size:14px;margin:22px 0 8px}
+input{width:100%;padding:14px;border:1px solid #6e5145;border-radius:12px;background:#120d0c;color:white;font-size:16px}
+button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:linear-gradient(100deg,var(--gold),#ef7a2b);color:#24110b;font-size:16px;font-weight:800}
+button:disabled{opacity:.6}
+#status{margin-top:16px;padding:12px;border-radius:10px;display:none;white-space:pre-wrap;font-size:14px;line-height:1.45}
+.note{font-size:12px;color:#a99687;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">LOJA DIGITAL</div>
+  <h1>GORDINHO DU7</h1>
+  <p>Esta página conecta o bot do Telegram ao sistema da loja. Use aqui o valor de <b>SETUP_SECRET</b> cadastrado na Vercel. Não é o token do BotFather.</p>
+  <form id="setup">
+    <label for="secret">SETUP_SECRET</label>
+    <input id="secret" type="password" autocomplete="off" required placeholder="Cole sua senha de configuração">
+    <button id="submit" type="submit">Conectar meu bot</button>
+  </form>
+  <div id="status" role="status" aria-live="polite"></div>
+  <p class="note">O código é enviado somente para o endpoint seguro desta loja. Não salvamos o valor neste navegador. Nunca compartilhe esta senha.</p>
+</main>
+<script>
+const form=document.getElementById("setup");
+const input=document.getElementById("secret");
+const button=document.getElementById("submit");
+const statusBox=document.getElementById("status");
+form.addEventListener("submit",async function(event){
+  event.preventDefault();
+  const secret=input.value.trim();
+  if(!secret)return;
+  button.disabled=true;
+  button.textContent="Conectando...";
+  statusBox.style.display="block";
+  statusBox.style.background="#2b2418";
+  statusBox.style.color="#ffe2a6";
+  statusBox.textContent="Solicitando a configuração do webhook ao Telegram...";
+  try{
+    const response=await fetch("/api/setup-webhook",{
+      method:"POST",
+      headers:{"Authorization":"Bearer "+secret}
+    });
+    const data=await response.json();
+    if(!response.ok||!data.ok)throw new Error(data.error||"Não foi possível conectar o bot.");
+    statusBox.style.background="#153b2b";
+    statusBox.style.color="#b9f3ce";
+    statusBox.textContent="Bot conectado com sucesso! Agora abra @GordinhoDU7Bot no Telegram e envie /start.";
+    input.value="";
+  }catch(error){
+    statusBox.style.background="#4a1b17";
+    statusBox.style.color="#ffd1c9";
+    statusBox.textContent=error.message+" Confira se o SETUP_SECRET foi cadastrado corretamente na Vercel.";
+  }finally{
+    button.disabled=false;
+    button.textContent="Conectar meu bot";
+  }
+});
+</script>
+</body>
+</html>
