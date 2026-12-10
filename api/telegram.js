@@ -25,6 +25,20 @@ const CATEGORIES = {
   }
 };
 
+const PRODUCTS = {
+  streaming: [
+    { id: "spotify", name: "Spotify", description: "Assinatura oficial de música." },
+    { id: "netflix", name: "Netflix", description: "Assinatura oficial de filmes e séries." },
+    { id: "prime_video", name: "Prime Video", description: "Assinatura oficial de filmes e séries." },
+    { id: "disney_plus", name: "Disney+", description: "Assinatura oficial de filmes e séries." },
+    { id: "globoplay", name: "Globoplay", description: "Assinatura oficial de conteúdos Globoplay." },
+    { id: "youtube_premium", name: "YouTube Premium", description: "Assinatura oficial com recursos Premium do YouTube." }
+  ],
+  arts: [
+    { id: "artes_bolha", name: "Artes bolha", description: "Artes digitais personalizadas com efeito bolha." }
+  ]
+};
+
 async function telegramRequest(method, payload) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN is not configured");
@@ -167,16 +181,65 @@ async function sendCategories(chatId) {
   );
 }
 
+function findProduct(productId) {
+  for (const [categoryKey, products] of Object.entries(PRODUCTS)) {
+    const product = products.find(item => item.id === productId);
+    if (product) return { ...product, categoryKey };
+  }
+  return null;
+}
+
+function productListKeyboard(categoryKey) {
+  const products = PRODUCTS[categoryKey] || [];
+  return {
+    inline_keyboard: [
+      ...products.map(product => [{
+        text: `🔹 ${product.name}`,
+        callback_data: `product:${product.id}`
+      }]),
+      [{ text: "↩️ Ver categorias", callback_data: "catalog" }],
+      [{ text: "🏠 Menu principal", callback_data: "menu" }]
+    ]
+  };
+}
+
 async function sendCategory(chatId, categoryKey) {
   const category = CATEGORIES[categoryKey];
   if (!category) return sendCategories(chatId);
 
+  const products = PRODUCTS[categoryKey] || [];
+  if (products.length) {
+    return sendMessage(
+      chatId,
+      `<b>${category.title}</b>\\n\\n${category.description}\\n\\nEscolha o produto que deseja consultar:`,
+      productListKeyboard(categoryKey)
+    );
+  }
+
   return sendMessage(
     chatId,
-    `<b>${category.title}</b>\n\n${category.description}\n\n🛒 <i>Estamos organizando os produtos desta categoria. Em breve você poderá consultar opções e preços por aqui.</i>`,
+    `<b>${category.title}</b>\\n\\n${category.description}\\n\\n🛒 <i>Estamos organizando os produtos desta categoria. Em breve teremos novidades!</i>`,
     {
       inline_keyboard: [
         [{ text: "↩️ Ver categorias", callback_data: "catalog" }],
+        [{ text: "🏠 Menu principal", callback_data: "menu" }]
+      ]
+    }
+  );
+}
+
+async function sendProduct(chatId, productId) {
+  const product = findProduct(productId);
+  if (!product) return sendCategories(chatId);
+
+  const category = CATEGORIES[product.categoryKey];
+  return sendMessage(
+    chatId,
+    `<b>${product.name}</b>\\n\\n${product.description}\\n\\n💰 <b>Preço:</b> Sob consulta\\n\\nConsulte disponibilidade e condições pelo suporte. As assinaturas são fornecidas por meios oficiais e autorizados.`,
+    {
+      inline_keyboard: [
+        [{ text: "💬 Consultar no suporte", callback_data: "support" }],
+        [{ text: `↩️ Voltar para ${category.title}`, callback_data: `category:${product.categoryKey}` }],
         [{ text: "🏠 Menu principal", callback_data: "menu" }]
       ]
     }
@@ -303,6 +366,9 @@ async function handleCallback(callbackQuery) {
   if (data === "catalog") return sendCategories(chatId);
   if (data.startsWith("category:")) {
     return sendCategory(chatId, data.slice("category:".length));
+  }
+  if (data.startsWith("product:")) {
+    return sendProduct(chatId, data.slice("product:".length));
   }
   if (data === "promotions") return sendPromotions(chatId);
   if (data === "support") return sendSupport(chatId);
