@@ -1,5 +1,6 @@
 const TELEGRAM_API = "https://api.telegram.org";
 const WELCOME_BANNER_URL = "https://gcdn.picsart.com/picsart-mcp/6339ffc4-f86e-44e3-a3fc-dbae16d18b90.jpeg";
+const MEMBERSHIP_GATE_IMAGE_URL = "https://gordinho-du7.vercel.app/acesso_restrito_gordinho_du7.jpg";
 
 const CATEGORIES = {
   streaming: {
@@ -72,11 +73,11 @@ function membershipKeyboard() {
 }
 
 async function sendMembershipGate(chatId, verificationError = false) {
-  const message = verificationError
+  const caption = verificationError
     ? "⚠️ <b>Não consegui verificar sua inscrição agora.</b>\n\nTente novamente em alguns instantes. Se o problema continuar, avise o suporte."
-    : "🔒 <b>ACESSO RESTRITO</b>\n\nPara usar o bot GORDINHO DU7, primeiro entre no nosso canal oficial.\n\nDepois toque em <b>Já entrei — verificar acesso</b> para liberar a loja.";
+    : "🔒 <b>ACESSO RESTRITO</b>\n\nEntre no canal oficial para liberar a loja.\n\nDepois toque em <b>Já entrei — verificar acesso</b>.";
 
-  return sendMessage(chatId, message, membershipKeyboard());
+  return sendPhoto(chatId, MEMBERSHIP_GATE_IMAGE_URL, caption, membershipKeyboard());
 }
 
 async function isUserAllowed(userId, chatId) {
